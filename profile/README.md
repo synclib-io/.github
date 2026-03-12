@@ -8,11 +8,11 @@ Clients keep a local SQLite database that syncs with a Postgres-backed server ov
 
 ```
 Client (SQLite)                       Server (Postgres)
-┌─────────────┐   WebSocket / Phoenix  ┌──────────────────┐
-│ local writes │── push ─────────────► │ apply + broadcast │
-│              │◄─ pull ────────────── │ seqnum triggers   │
-│ merkle tree  │◄─ verify ──────────► │ row hashes        │
-└─────────────┘                        └──────────────────┘
+┌─────────────┐   WebSocket / Phoenix ┌──────────────────┐
+│ local writes│── push ─────────────► │ apply + broadcast│
+│             │◄─ pull ────────────── │ seqnum triggers  │
+│ merkle tree │◄─ verify ──────────►  │ row hashes       │
+└─────────────┘                       └──────────────────┘
 ```
 
 **Layer 1 — Sequence numbers:** Every write gets a monotonically increasing seqnum. Clients track the last-seen seqnum per table and pull only newer rows. Fast incremental sync.
