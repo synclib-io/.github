@@ -62,6 +62,12 @@ Both approaches use the same `synclib_hash` library and produce identical hashes
 |------|-------------|
 | [synclibc](https://github.com/synclib-io/synclibc) | C library for SQLite change tracking — compiled to native and WASM, used by all client wrappers |
 
+### Testing
+
+| Repo | Description |
+|------|-------------|
+| [synclib-test-harness](https://github.com/synclib-io/synclib-test-harness) | End-to-end test harness for validating sync across clients and server |
+
 ### Firestore compatibility
 
 | Repo | Description |
