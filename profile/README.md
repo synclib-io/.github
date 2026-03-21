@@ -17,7 +17,15 @@ Client (SQLite)                       Server (Postgres)
 
 **Layer 1 — Sequence numbers:** Every write gets a monotonically increasing seqnum. Clients track the last-seen seqnum per table and pull only newer rows. Fast incremental sync.
 
-**Layer 2 — Merkle trees:** Periodic SHA256-based integrity checks compare hash roots between client and server, drill into differing blocks, and repair only the rows that drifted. Cryptographic correctness guarantee.
+**Layer 2 — Merkle trees:** Periodic SHA256-based integrity checks compare hash roots between client and server, drill into differing blocks, and repair only the rows that drifted.
+
+Synclib supports two Merkle approaches depending on your needs:
+
+- **Server-authoritative hashes (default):** The server computes `row_hash` via Postgres triggers (`pg_synclib_hash`) and clients store the server-provided value. Merkle comparison checks that client and server **have the same data** — if hashes differ, the data drifted and gets repaired. This is the simpler approach and is preferred for most sync use cases where the goal is consistency between devices.
+
+- **Client-verified hashes:** Clients use `synclib_hash` directly to compute hashes locally from their own data, then compare against the server's hashes. This verifies **correctness** — that the data wasn't corrupted in transit or storage. Use this when your application needs to guarantee data integrity beyond just sameness (e.g., financial records, medical data, audit trails).
+
+Both approaches use the same `synclib_hash` library and produce identical hashes, so they can be mixed. Most applications should start with server-authoritative hashes and add client-side verification only where correctness guarantees are needed.
 
 ## Repositories
 
@@ -45,8 +53,8 @@ Client (SQLite)                       Server (Postgres)
 
 | Repo | Description |
 |------|-------------|
-| [synclib-hash](https://github.com/synclib-io/synclib-hash) | Cross-platform Merkle tree hashing (WASM + native) |
-| [pg-synclib-hash](https://github.com/synclib-io/pg-synclib-hash) | PostgreSQL extension — computes row hashes at write time via triggers |
+| [synclib-hash](https://github.com/synclib-io/synclib-hash) | Cross-platform Merkle tree hashing (WASM + native). Used by `pg-synclib-hash` for server-side computation and available to clients for local correctness verification |
+| [pg-synclib-hash](https://github.com/synclib-io/pg-synclib-hash) | PostgreSQL extension — computes row hashes at write time via triggers (server-authoritative) |
 
 ### Core
 
